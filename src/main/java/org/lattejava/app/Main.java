@@ -82,13 +82,13 @@ public class Main {
     Services.initialize(config);
 
     // Construct the listeners based on if the local TLS files exist
-    var tlsPrivateKey = Path.of("keys/app.local.lattejava.org-key.pem");
-    var tlsCertificate = Path.of("keys/app.local.lattejava.org.pem");
+    var tlsPrivateKey = Path.of("keys/app.lattejava.test-key.pem");
+    var tlsCertificate = Path.of("keys/app.lattejava.test.pem");
     HTTPListenerConfiguration[] listeners;
     if (Files.isRegularFile(tlsPrivateKey) && Files.isRegularFile(tlsCertificate)) {
       listeners = new HTTPListenerConfiguration[]{
           new HTTPListenerConfiguration(port),
-          new HTTPListenerConfiguration(InetAddress.getByName("app.local.lattejava.org"), tlsPort,
+          new HTTPListenerConfiguration(InetAddress.getByName("app.lattejava.test"), tlsPort,
               Files.readString(tlsCertificate), Files.readString(tlsPrivateKey))
       };
     } else {

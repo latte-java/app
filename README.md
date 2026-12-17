@@ -40,7 +40,7 @@ In order to run this application on your local machine, you need to install a co
 First, edit your `/etc/hosts` file and ensure it has these entries:
 
 ```text
-127.0.0.1       localhost app.local.lattejava.org auth.local.lattejava.org
+127.0.0.1       localhost app.lattejava.test auth.lattejava.test
 ```
 
 Next, install the necessary software:
@@ -52,11 +52,11 @@ Follow these steps to set up certificates for FusionAuth and the app itself:
 1. Install `mkcert` and install the CA using `mkcert -install`
 2. `mkdir keys` to create the keys directory
 3. `cd keys`
-4. `mkcert app.local.lattejava.org`
+4. `mkcert app.lattejava.test`
 5. `cd ../src/main/fusionauth`
 6. `mkdir certs`
 7. `cd certs`
-8. `mkcert auth.local.lattejava.org`
+8. `mkcert auth.lattejava.test`
 9. `cd ..`
 10. `cp .env.template .env`
 11. `docker compose --profile mailcatcher up -d`
@@ -69,7 +69,7 @@ And then you can start the application like this:
 
 `latte clean run`
 
-The application should now be available at https://app.local.lattejava.org:8443.
+The application should now be available at https://app.lattejava.test:8443.
 
 ## Project layout
 
