@@ -20,16 +20,16 @@ project(group: "org.lattejava", name: "app", version: "0.3.0", licenses: ["MIT"]
 
   dependencies {
     group(name: "compile-processors") {
-      dependency(id: "org.lattejava:json:0.4.0")
+      dependency(id: "org.lattejava:json:0.5.2")
     }
     group(name: "compile") {
       dependency(id: "gg.jte:jte:3.2.1")
       dependency(id: "gg.jte:jte-runtime:3.2.1")
       dependency(id: "org.lattejava:database:0.1.0")
-      dependency(id: "org.lattejava:fusionauth:0.4.0")
-      dependency(id: "org.lattejava:http:0.3.0")
-      dependency(id: "org.lattejava:jwt:0.2.0")
-      dependency(id: "org.lattejava:web:0.6.0")
+      dependency(id: "org.lattejava:fusionauth:0.5.1")
+      dependency(id: "org.lattejava:http:0.4.0")
+      dependency(id: "org.lattejava:jwt:0.3.0")
+      dependency(id: "org.lattejava:web:0.14.0")
       dependency(id: "org.jooq:jooq:3.21.4")
       // jOOQ's module-info `requires static` these, so javac needs them on the compile module-path (verified:
       // moving them to a runtime group fails compilation). They are not transitively resolved (optional in
@@ -65,13 +65,13 @@ project(group: "org.lattejava", name: "app", version: "0.3.0", licenses: ["MIT"]
 }
 
 // Plugins
-database = loadPlugin(id: "org.lattejava.plugin:database:0.5.0-{integration}")
-dependency = loadPlugin(id: "org.lattejava.plugin:dependency:0.4.0")
-file = loadPlugin(id: "org.lattejava.plugin:file:0.4.3")
-idea = loadPlugin(id: "org.lattejava.plugin:idea:0.4.1")
-java = loadPlugin(id: "org.lattejava.plugin:java:0.4.4")
-javaTestNG = loadPlugin(id: "org.lattejava.plugin:java-testng:0.4.0")
-release = loadPlugin(id: "org.lattejava.plugin:release-git:0.4.0")
+database = loadPlugin(id: "org.lattejava.plugin:database:0.6.0")
+dependency = loadPlugin(id: "org.lattejava.plugin:dependency:0.6.0")
+file = loadPlugin(id: "org.lattejava.plugin:file:0.6.2")
+idea = loadPlugin(id: "org.lattejava.plugin:idea:0.6.1")
+java = loadPlugin(id: "org.lattejava.plugin:java:0.6.0")
+javaTestNG = loadPlugin(id: "org.lattejava.plugin:java-testng:0.6.0")
+release = loadPlugin(id: "org.lattejava.plugin:release-git:0.6.0")
 
 // Plugin settings
 database.settings.type = "postgresql"

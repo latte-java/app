@@ -183,7 +183,8 @@ public class Main {
             });
        })
        .missingHandler(this::missing)
-       .start(listeners);
+       .withListeners(listeners)
+       .start();
   }
 
   private void dashboard(HTTPRequest req, HTTPResponse res) throws IOException {
