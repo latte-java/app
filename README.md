@@ -72,8 +72,8 @@ stop before doing anything else when a name is missing. `setup.sh` runs it as we
 
 ### Starting everything
 
-Start FusionAuth. MailCatcher captures every email FusionAuth sends at http://localhost:1080. Leave off
-`--profile mailcatcher` if something else already uses port 1025 or 1080.
+Start FusionAuth. MailCatcher captures every email FusionAuth sends at http://localhost:1080. Without
+`--profile mailcatcher`, FusionAuth can't send email.
 
 ```bash
 cd src/main/fusionauth

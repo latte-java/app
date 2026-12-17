@@ -109,14 +109,13 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
-  # Mailcatcher is a nice SMTP server that can be used for development and testing. You'll need to configure FusionAuth
-  # to use Mailcatcher (or use a Kickstart file that points the SMTP configuration to localhost:1025).
+  # Mailcatcher captures the email FusionAuth sends. The kickstart points FusionAuth's SMTP at mailcatcher:1025 on the
+  # Compose network, so only the web UI on 1080 is published.
   mailcatcher:
     image: sj26/mailcatcher
     profiles:
       - mailcatcher
     ports:
-      - "1025:1025"
       - "1080:1080"
     healthcheck:
       interval: 10s
