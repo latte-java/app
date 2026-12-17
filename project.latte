@@ -78,6 +78,15 @@ database.settings.type = "postgresql"
 java.settings.javaVersion = "25"
 javaTestNG.settings.javaVersion = "25"
 
+// The app and FusionAuth run on app.lattejava.test and auth.lattejava.test. A name that does not resolve to this
+// machine stops the target before anything is built. The script prints the command that adds the missing ones.
+target(name: "check-hosts", description: "Checks that app.lattejava.test and auth.lattejava.test resolve to this machine") {
+  def exitCode = new ProcessBuilder(["src/main/fusionauth/check-hosts.sh"]).inheritIO().start().waitFor()
+  if (exitCode != 0) {
+    fail("The local names are not set up. Run the command printed above, then try again. See \"Running locally\" in README.md.")
+  }
+}
+
 target(name: "clean", description: "Cleans the project") {
   java.clean()
 }
@@ -96,11 +105,11 @@ target(name: "build", description: "Compiles the project, JARs it, and compiles 
   file.execute(cmd: "npx @tailwindcss/cli -i src/main/css/app.css -o web/static/css/app.css")
 }
 
-target(name: "test", description: "Runs the project's tests", dependsOn: ["build", "test-database"]) {
+target(name: "test", description: "Runs the project's tests", dependsOn: ["check-hosts", "build", "test-database"]) {
   javaTestNG.test()
 }
 
-target(name: "run", description: "Runs the web server", dependsOn: ["build"]) {
+target(name: "run", description: "Runs the web server", dependsOn: ["check-hosts", "build"]) {
   java.run(main: "org.lattejava.app.Main")
 }
 

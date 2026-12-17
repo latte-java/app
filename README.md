@@ -35,75 +35,78 @@ latte tailwind      # rebuild CSS from src/main/css/app.css on template changes
 
 ## Running locally
 
-The app and FusionAuth both run over TLS on `.test` hostnames. You need:
+The app and FusionAuth both run over TLS at `app.lattejava.test` and `auth.lattejava.test`, with certificates from
+[mkcert](https://github.com/FiloSottile/mkcert). You also need Java 25, Docker, a local PostgreSQL, and a FusionAuth
+license key: the kickstart uses licensed features (WebAuthn, the theme footer setting, advanced registration forms)
+and stops partway through without one.
 
-- Java 25 through `javaenv`
-- Docker
-- PostgreSQL
-- `mkcert`
-- A FusionAuth license key. The kickstart uses licensed features (WebAuthn, the theme footer setting, advanced registration forms) and stops partway through without one.
+### One-time setup
 
-Run every command from the root of the project.
+Run these from the root of the project.
 
-1. Add the hostnames to `/etc/hosts`:
-
-   ```text
-   127.0.0.1       app.lattejava.test auth.lattejava.test
-   ```
-
-2. Create the certificates. `mkcert -install` also adds its CA to the JDK's trust store, which the app needs to call FusionAuth over TLS. mkcert finds the JDK through `JAVA_HOME` and fails if it doesn't point at a real JDK home, so set it from `javaenv`:
+1. Install mkcert:
 
    ```bash
-   export JAVA_HOME="$(javaenv home)"
-   mkcert -install
-   mkdir -p keys && (cd keys && mkcert app.lattejava.test)
-   (cd src/main/fusionauth/certs && mkcert auth.lattejava.test)
+   brew install mkcert nss
    ```
 
-   Each JDK has its own trust store, so run `mkcert -install` again after `javaenv upgrade` or a new JDK install.
-
-3. Create the FusionAuth `.env` and set `FUSIONAUTH_APP_LICENSE_KEY` in it to your license key:
+2. Point the local names at your machine. This needs your password, so an agent cannot run it for you:
 
    ```bash
-   cp src/main/fusionauth/.env.template src/main/fusionauth/.env
+   sudo sh -c 'echo "127.0.0.1 app.lattejava.test auth.lattejava.test" >> /etc/hosts'
    ```
 
-4. Start FusionAuth:
+3. Run the setup script. It installs the mkcert root CA into the system, Firefox and Java trust stores, creates the
+   certificates in `keys` and `src/main/fusionauth/certs`, and creates `src/main/fusionauth/.env`. It is safe to run
+   again, and you need to after installing a new JDK, since each JDK has its own trust store.
 
    ```bash
-   (cd src/main/fusionauth && docker compose --profile mailcatcher up -d)
+   src/main/fusionauth/setup.sh
    ```
 
-   MailCatcher only captures FusionAuth's outgoing email (http://localhost:1080). Leave off `--profile mailcatcher` if something else already uses port 1025 or 1080.
+4. Set `FUSIONAUTH_APP_LICENSE_KEY` in `src/main/fusionauth/.env` to your license key.
 
-   The kickstart runs only against an empty database. If it fails, find the error, fix it, and start over with `down -v`, which deletes the FusionAuth database:
+`src/main/fusionauth/check-hosts.sh` checks step 2 by itself. When a name is missing it prints the command that adds
+it and exits with 1. `latte check-hosts` runs it, and `latte run` and `latte test` depend on that target, so they
+stop before doing anything else when a name is missing. `setup.sh` runs it as well.
 
-   ```bash
-   (cd src/main/fusionauth && docker compose logs fusionauth | grep -A20 KickstartRunner)
-   (cd src/main/fusionauth && docker compose --profile mailcatcher down -v)
-   ```
+### Starting everything
 
-5. Check that FusionAuth is up and serving TLS. This should print JSON:
+Start FusionAuth. MailCatcher captures every email FusionAuth sends at http://localhost:1080. Leave off
+`--profile mailcatcher` if something else already uses port 1025 or 1080.
 
-   ```bash
-   curl https://auth.lattejava.test:9413/.well-known/openid-configuration
-   ```
+```bash
+cd src/main/fusionauth
+docker compose --profile mailcatcher up -d
+```
 
-6. Start MinIO and run the tests:
+The kickstart runs only against an empty database. If it fails, the log says why. Fix it, then start over with
+`down -v`, which deletes the FusionAuth database:
 
-   ```bash
-   latte minio
-   latte clean test
-   ```
+```bash
+docker compose logs fusionauth | grep -A20 KickstartRunner
+docker compose --profile mailcatcher down -v
+```
 
-7. Create the app database and start the app:
+Back in the root of the project, check that FusionAuth serves TLS. This prints JSON:
 
-   ```bash
-   latte main-database
-   latte clean run
-   ```
+```bash
+curl https://auth.lattejava.test:9413/.well-known/openid-configuration
+```
 
-   The app is at https://app.lattejava.test:8443.
+Start MinIO and run the tests:
+
+```bash
+latte minio
+latte clean test
+```
+
+Create the app database and start the app at https://app.lattejava.test:8443:
+
+```bash
+latte main-database
+latte clean run
+```
 
 ## Project layout
 
